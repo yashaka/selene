@@ -24,7 +24,16 @@ from __future__ import annotations
 
 import functools
 
-from typing_extensions import Union, Callable, Tuple, Iterable, Optional, Self, override
+from typing_extensions import (
+    Union,
+    Callable,
+    Tuple,
+    Iterable,
+    Optional,
+    Self,
+    override,
+    overload,
+)
 import typing_extensions as typing
 import warnings
 
@@ -948,14 +957,14 @@ class Collection(_WaitingConfiguredEntity, Iterable[Element]):
         return typing.cast(Element, self[1])
 
     @property
-    def even(self):
+    def even(self) -> Collection:
         """
         A human-readable alias to [1::2], i.e. filtering collection to have only even elements
         """
         return self[1::2]
 
     @property
-    def odd(self):
+    def odd(self) -> Collection:
         """
         A human-readable alias to [::2], i.e. filtering collection to have only odd elements
         """
@@ -996,6 +1005,11 @@ class Collection(_WaitingConfiguredEntity, Iterable[Element]):
             ),
             self.config,
         )
+
+    @overload
+    def __getitem__(self, index_or_slice: int) -> Element: ...
+    @overload
+    def __getitem__(self, index_or_slice: slice) -> Collection: ...
 
     def __getitem__(
         self, index_or_slice: Union[int, slice]
