@@ -22,7 +22,18 @@
 
 from __future__ import annotations
 
-from typing_extensions import Optional, Union, Tuple, cast, Iterable, Sequence, Callable
+from selenium.webdriver import ActionChains
+from typing_extensions import (
+    Optional,
+    Union,
+    Tuple,
+    cast,
+    Iterable,
+    Sequence,
+    Callable,
+    Self,
+    overload,
+)
 
 from selene.common.helpers import flatten
 from selene.common._typing_functions import Command
@@ -32,11 +43,10 @@ from selene.core._entity import _WaitingConfiguredEntity
 from selene.core.locator import Locator
 from selene.core.wait import Wait
 
-from selenium.webdriver import ActionChains
-
 try:
-    from appium import webdriver
-    from appium.webdriver import WebElement as AppiumElement
+    from appium.webdriver import (  # type: ignore[import-not-found]
+        WebElement as AppiumElement,
+    )
 except ImportError as error:
     raise ImportError(
         'Appium-Python-Client is not installed, '
@@ -82,7 +92,7 @@ class Element(_WaitingConfiguredEntity):
     # --- WaitingEntity --- #
 
     @property
-    def wait(self) -> Wait[Element]:
+    def wait(self) -> Wait[Self]:  # type: ignore[override]
         # TODO:  will not it break code like browser.with_(timeout=...)?
         # TODO: fix that will disable/break shared hooks (snapshots)
         # return Wait(self,  # TODO:  isn't it slower to create it each time from scratch? move to __init__?
@@ -283,7 +293,7 @@ class Element(_WaitingConfiguredEntity):
         """
         from selene.core import command
 
-        self.perform(command.long_press(duration))
+        self.perform(command.long_press(duration))  # type: ignore[arg-type]
         return self
 
 
@@ -328,7 +338,7 @@ class AllElements(_WaitingConfiguredEntity, Iterable[Element]):
     def __len__(self):
         from selene.core import query
 
-        return self.get(query.size)
+        return self.get(query.size)  # type: ignore[arg-type]
 
     # TODO: add config.index_collection_from_1, disabled by default
     # TODO: consider additional number param, that counts from 1
@@ -363,14 +373,14 @@ class AllElements(_WaitingConfiguredEntity, Iterable[Element]):
         return cast(Element, self[1])
 
     @property
-    def even(self):
+    def even(self) -> AllElements:
         """
         A human-readable alias to [1::2], i.e. filtering collection to have only even elements
         """
         return self[1::2]
 
     @property
-    def odd(self):
+    def odd(self) -> AllElements:
         """
         A human-readable alias to [::2], i.e. filtering collection to have only odd elements
         """
@@ -411,6 +421,11 @@ class AllElements(_WaitingConfiguredEntity, Iterable[Element]):
             ),
             self.config,
         )
+
+    @overload
+    def __getitem__(self, index_or_slice: int) -> Element: ...
+    @overload
+    def __getitem__(self, index_or_slice: slice) -> AllElements: ...
 
     def __getitem__(
         self, index_or_slice: Union[int, slice]
@@ -572,7 +587,10 @@ class AllElements(_WaitingConfiguredEntity, Iterable[Element]):
                 """
                 TODO: move it support.shared.config
                 """
-                outer_htmls = [query.outer_html(element) for element in cached]
+                outer_htmls = [
+                    query.outer_html(element)  # type: ignore[arg-type]
+                    for element in cached
+                ]
 
                 raise AssertionError(
                     f'\n\tCannot find element by condition «{condition}» '
